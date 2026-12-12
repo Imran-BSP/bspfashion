@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BSP Fashion | AI Wholesale Assistant</title>
+  <meta name="description" content="BSP Fashion Wholesale AI Assistant - Catalog, MOQ, Shipping & Order Support" />
+  <link rel="icon" type="image/png" href="https://bspfashion.vercel.app/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --bg2: #efe7dc;
+      --ink: #14110f;
+      --gold: #8a691c;
+      --gold2: #a8812f;
+      --gold-light: #c9a227;
+      --gray: #6f655b;
+      --white: #ffffff;
+      --soft: #fffdf9;
+      --border: rgba(20,17,15,0.10);
+      --shadow: 0 12px 40px -12px rgba(0,0,0,0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      font-size: 15px;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      transition: 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .chat-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+    .msg {
+      max-width: 88%;
+      animation: fadeUp 0.28s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.bot { align-self: flex-start; }
+    .msg.user { align-self: flex-end; }
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.bot .bubble {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .msg.user .bubble {
+      background: var(--ink);
+      color: var(--bg);
+      border-bottom-right-radius: 5px;
+    }
+    .msg-meta {
+      font-size: 10px;
+      color: var(--gray);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+    .msg.user .msg-meta { text-align: right; }
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .qr-btn {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.18s;
+      white-space: nowrap;
+    }
+    .qr-btn:hover, .qr-btn:active {
+      background: var(--gold);
+      color: white;
+      border-color: var(--gold);
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cat-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+    .cat-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .cat-icon { font-size: 22px; margin-bottom: 6px; }
+    .cat-title { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+    .cat-sub { font-size: 11px; color: var(--gray); }
+    .info-box {
+      background: linear-gradient(135deg, rgba(138,105,28,0.08), rgba(201,162,39,0.06));
+      border: 1px solid rgba(138,105,28,0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .info-box b { color: var(--gold); }
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      margin-right: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .link-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .link-btn.gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #111;
+    }
+    .link-btn.outline {
+      background: transparent;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+    }
+    .link-btn.wa {
+      background: #25D366;
+      color: white;
+    }
+    .composer {
+      flex-shrink: 0;
+      background: var(--soft);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 14px;
+    }
+    .composer-inner {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .composer input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--white);
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .composer input:focus { border-color: var(--gold); }
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ink);
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      border-bottom-left-radius: 5px;
+      width: fit-content;
+    }
+    .typing span {
+      width: 6px; height: 6px;
+      background: var(--gray);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 480px) {
+      .lang-grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .lang-btn {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.18s;
+      text-align: center;
+    }
+    .lang-btn:hover {
+      background: var(--gold);
+      color: white;
+      border-color: var(--gold);
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: var(--gray);
+      padding: 4px 12px 8px;
+    }
+    .footer-note a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a href="https://bspfashion.vercel.app/" class="brand" target="_blank">
+      <div>
+        <div class="brand-logo">BSP FASHION</div>
+        <div class="brand-sub">Wholesale Assistant</div>
+      </div>
+    </a>
+    <div class="top-actions">
+      <a class="wa-btn" href="https://wa.me/918981839702?text=Hello%20BSP%20Fashion%2C%20I%20want%20to%20place%20a%20wholesale%20order" target="_blank">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a class="icon-btn" href="https://bspfashion.vercel.app/" title="Website" target="_blank">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="messages" id="messages"></div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <input type="text" id="userInput" placeholder="Type your message..." autocomplete="off" />
+        <button class="send-btn" id="sendBtn" onclick="handleSend()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+      <div class="footer-note">
+        BSP Fashion · Est. 2017 · MOQ ₹5000 · <a href="https://bspfashion.vercel.app/" target="_blank">Website</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   BSP Fashion Smart Chatbot
+   ========================= */
+
+const WA_NUMBER = "918981839702";
+const WEBSITE = "https://bspfashion.vercel.app";
+const CHANNEL = "https://whatsapp.com/channel/0029VaA2THmFcow5s15h9T12";
+const PRODUCTS = WEBSITE + "/#products";
+
+const LANGS = {
+  en: { name: "English", flag: "🇬🇧" },
+  hi: { name: "हिन्दी", flag: "🇮🇳" },
+  bn: { name: "বাংলা", flag: "🇧🇩" },
+  or: { name: "ଓଡ଼ିଆ", flag: "🇮🇳" },
+  mr: { name: "मराठी", flag: "🇮🇳" },
+  ta: { name: "தமிழ்", flag: "🇮🇳" },
+  te: { name: "తెలుగు", flag: "🇮🇳" },
+  as: { name: "অসমীয়া", flag: "🇮🇳" },
+  gu: { name: "ગુજરાતી", flag: "🇮🇳" },
+  pa: { name: "ਪੰਜਾਬੀ", flag: "🇮🇳" },
+  kn: { name: "ಕನ್ನಡ", flag: "🇮🇳" }
+};
+
+// Translations
+const T = {
+  en: {
+    welcome: "Welcome to BSP FASHION! 👋\n\nThank you for contacting us.\nPlease select your preferred language:",
+    askName: "Great! May I know your good name, please?",
+    askShop: "Thank you{name}. What is your shop or business name?",
+    askCity: "Nice! Which city and state are you contacting us from?",
+    askNeed: "Thank you for sharing your details.\n\nHow can we help you today?",
+    catalogTitle: "📦 Our Catalog",
+    catalogMsg: "You can explore our latest wholesale collection here:\n\n• Website Catalog\n• WhatsApp Channel (new designs regularly)",
+    moqTitle: "💰 Minimum Order",
+    moqMsg: "BSP Fashion is a wholesale business.\n\nMinimum Order Value: ₹5,000\n\nWe serve retailers, resellers, shop owners and bulk buyers. You can combine products to reach the MOQ.",
+    shippingTitle: "🚚 Shipping & Delivery",
+    shippingMsg: "We ship across India.\n\n• ₹5,000 – ₹20,000 → Courier (Delhivery, XpressBees, DTDC, Shadowfax)\n• Above ₹20,000 → Transport preferred (VRL, Gati, TCS etc.)\n• Bus parcel available in some locations\n\nFinal method depends on location, weight & size.",
+    paymentTitle: "💳 Payment",
+    paymentMsg: "For payment QR / UPI / Bank details, please message us on WhatsApp. Our team will share the official QR instantly.",
+    categories: "Choose a category:",
+    kids: "Kids Wear",
+    mens: "Men's Wear",
+    ladies: "Ladies Wear",
+    winter: "Winter Collection",
+    kidsSub: "Boys · Girls · Infants",
+    mensSub: "Shirts · Tshirts · Trousers",
+    ladiesSub: "Dresses · Suits",
+    winterSub: "Jackets · Hoodies · Sweaters",
+    needOptions: ["Catalog / Products", "Kids Wear", "Men's Wear", "Ladies Wear", "Winter Collection", "MOQ & Pricing", "Shipping Info", "Payment QR", "Place Order", "Talk to Team"],
+    viewWebsite: "View Website Catalog",
+    followChannel: "Follow WhatsApp Channel",
+    orderWA: "Order on WhatsApp",
+    payWA: "Get Payment QR on WhatsApp",
+    teamWA: "Chat with Team",
+    backMain: "Main Menu",
+    thanks: "Thank you! Our team will assist you shortly on WhatsApp.",
+    fallback: "I can help you with Catalog, MOQ, Shipping, Payment or connecting to our team. Please choose an option below or type your question.",
+    typePlaceholder: "Type your message...",
+    cityThanks: "Got it from {city}."
+  },
+  hi: {
+    welcome: "BSP FASHION में आपका स्वागत है! 👋\n\nहमसे संपर्क करने के लिए धन्यवाद।\nकृपया अपनी पसंदीदा भाषा चुनें:",
+    askName: "बढ़िया! कृपया अपना नाम बताएं?",
+    askShop: "धन्यवाद{name}। आपकी दुकान या बिजनेस का नाम क्या है?",
+    askCity: "अच्छा! आप किस शहर और राज्य से संपर्क कर रहे हैं?",
+    askNeed: "विवरण साझा करने के लिए धन्यवाद।\n\nआज हम आपकी कैसे मदद कर सकते हैं?",
+    catalogTitle: "📦 हमारा कैटलॉग",
+    catalogMsg: "हमारा लेटेस्ट होलसेल कलेक्शन यहाँ देखें:\n\n• वेबसाइट कैटलॉग\n• WhatsApp चैनल (नए डिज़ाइन नियमित)",
+    moqTitle: "💰 न्यूनतम ऑर्डर",
+    moqMsg: "BSP Fashion एक होलसेल बिजनेस है।\n\nन्यूनतम ऑर्डर वैल्यू: ₹5,000\n\nहम रिटेलर्स, रीसेलर्स, दुकानदारों और बल्क बायर्स को सर्व करते हैं। आप प्रोडक्ट्स मिलाकर MOQ पूरा कर सकते हैं।",
+    shippingTitle: "🚚 शिपिंग और डिलीवरी",
+    shippingMsg: "हम पूरे भारत में शिप करते हैं।\n\n• ₹5,000 – ₹20,000 → कूरियर (Delhivery, XpressBees, DTDC, Shadowfax)\n• ₹20,000 से ऊपर → ट्रांसपोर्ट (VRL, Gati, TCS आदि)\n• कुछ जगहों पर बस पार्सल उपलब्ध\n\nअंतिम तरीका लोकेशन, वजन और साइज पर निर्भर करता है।",
+    paymentTitle: "💳 भुगतान",
+    paymentMsg: "पेमेंट QR / UPI / बैंक डिटेल्स के लिए कृपया WhatsApp पर मैसेज करें। हमारी टीम तुरंत आधिकारिक QR भेज देगी।",
+    categories: "कैटेगरी चुनें:",
+    kids: "किड्स वियर",
+    mens: "मेंस वियर",
+    ladies: "लेडीज वियर",
+    winter: "विंटर कलेक्शन",
+    kidsSub: "बॉयज़ · गर्ल्स · इन्फेंट्स",
+    mensSub: "शर्ट · टीशर्ट · ट्राउजर",
+    ladiesSub: "ड्रेसेस · सूट्स",
+    winterSub: "जैकेट · हूडी · स्वेटर",
+    needOptions: ["कैटलॉग / प्रोडक्ट्स", "किड्स वियर", "मेंस वियर", "लेडीज वियर", "विंटर कलेक्शन", "MOQ और प्राइस", "शिपिंग जानकारी", "पेमेंट QR", "ऑर्डर करें", "टीम से बात करें"],
+    viewWebsite: "वेबसाइट कैटलॉग देखें",
+    followChannel: "WhatsApp चैनल फॉलो करें",
+    orderWA: "WhatsApp पर ऑर्डर करें",
+    payWA: "WhatsApp पर पेमेंट QR लें",
+    teamWA: "टीम से चैट करें",
+    backMain: "मेन मेनू",
+    thanks: "धन्यवाद! हमारी टीम जल्द ही WhatsApp पर आपकी सहायता करेगी।",
+    fallback: "मैं कैटलॉग, MOQ, शिपिंग, पेमेंट या टीम से जोड़ने में मदद कर सकता हूँ। कृपया नीचे विकल्प चुनें या अपना सवाल लिखें।",
+    typePlaceholder: "अपना मैसेज लिखें...",
+    cityThanks: "{city} से संपर्क — नोट कर लिया।"
+  },
+  bn: {
+    welcome: "BSP FASHION-এ স্বাগতম! 👋\n\nযোগাযোগ করার জন্য ধন্যবাদ।\nঅনুগ্রহ করে আপনার পছন্দের ভাষা বেছে নিন:",
+    askName: "দারুণ! আপনার নাম জানতে পারি?",
+    askShop: "ধন্যবাদ{name}। আপনার দোকান বা ব্যবসার নাম কী?",
+    askCity: "ভালো! আপনি কোন শহর ও রাজ্য থেকে যোগাযোগ করছেন?",
+    askNeed: "বিবরণ দেওয়ার জন্য ধন্যবাদ।\n\nআজ আমরা কীভাবে সাহায্য করতে পারি?",
+    catalogTitle: "📦 আমাদের ক্যাটালগ",
+    catalogMsg: "আমাদের লেটেস্ট হোলসেল কালেকশন এখানে দেখুন:\n\n• ওয়েবসাইট ক্যাটালগ\n• WhatsApp চ্যানেল",
+    moqTitle: "💰 ন্যূনতম অর্ডার",
+    moqMsg: "BSP Fashion একটি হোলসেল ব্যবসা।\n\nন্যূনতম অর্ডার মূল্য: ₹5,000",
+    shippingTitle: "🚚 শিপিং ও ডেলিভারি",
+    shippingMsg: "আমরা সারা ভারতে পাঠাই।\n\n• ₹5,000 – ₹20,000 → কুরিয়ার\n• ₹20,000 এর উপরে → ট্রান্সপোর্ট",
+    paymentTitle: "💳 পেমেন্ট",
+    paymentMsg: "পেমেন্ট QR-এর জন্য WhatsApp-এ মেসেজ করুন। আমাদের টিম তাৎক্ষণিক অফিসিয়াল QR পাঠাবে।",
+    categories: "ক্যাটাগরি বেছে নিন:",
+    kids: "কিডস ওয়্যার",
+    mens: "মেন্স ওয়্যার",
+    ladies: "লেডিজ ওয়্যার",
+    winter: "উইন্টার কালেকশন",
+    kidsSub: "বয়েজ · গার্লস · ইনফ্যান্ট",
+    mensSub: "শার্ট · টিশার্ট · ট্রাউজার",
+    ladiesSub: "ড্রেস · স্যুট",
+    winterSub: "জ্যাকেট · হুডি · সোয়েটার",
+    needOptions: ["ক্যাটালগ", "কিডস ওয়্যার", "মেন্স ওয়্যার", "লেডিজ ওয়্যার", "উইন্টার", "MOQ ও দাম", "শিপিং", "পেমেন্ট QR", "অর্ডার করুন", "টিমের সাথে কথা"],
+    viewWebsite: "ওয়েবসাইট ক্যাটালগ",
+    followChannel: "WhatsApp চ্যানেল ফলো",
+    orderWA: "WhatsApp-এ অর্ডার",
+    payWA: "পেমেন্ট QR নিন",
+    teamWA: "টিমের সাথে চ্যাট",
+    backMain: "মেইন মেনু",
+    thanks: "ধন্যবাদ! আমাদের টিম শীঘ্রই WhatsApp-এ সাহায্য করবে।",
+    fallback: "আমি ক্যাটালগ, MOQ, শিপিং বা টিমের সাথে যোগাযোগে সাহায্য করতে পারি।",
+    typePlaceholder: "আপনার মেসেজ লিখুন...",
+    cityThanks: "{city} থেকে — নোট করা হয়েছে।"
+  },
+  // For remaining languages we fallback to Hindi/English mix for brevity in this version
+  // Full production can expand all
+};
+
+// Fallback: use English if translation missing
+function t(key) {
+  const lang = state.lang || 'en';
+  return (T[lang] && T[lang][key]) || T.en[key] || key;
+}
+
+const state = {
+  lang: null,
+  step: 'lang', // lang | name | shop | city | need | done
+  name: '',
+  shop: '',
+  city: ''
+};
+
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function scrollBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function addBot(html, quickReplies = null, extraHtml = '') {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = `
+    <div class="bubble">${html}${extraHtml}</div>
+    <div class="msg-meta">BSP Fashion Assistant</div>
+  `;
+  messagesEl.appendChild(div);
+  if (quickReplies && quickReplies.length) {
+    const qr = document.createElement('div');
+    qr.className = 'quick-replies';
+    qr.style.marginLeft = '0';
+    qr.style.maxWidth = '100%';
+    quickReplies.forEach(q => {
+      const btn = document.createElement('button');
+      btn.className = 'qr-btn';
+      btn.textContent = q.label;
+      btn.onclick = () => q.action();
+      qr.appendChild(btn);
+    });
+    div.appendChild(qr);
+  }
+  scrollBottom();
+}
+
+function addUser(text) {
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `
+    <div class="bubble">${escapeHtml(text)}</div>
+    <div class="msg-meta">You</div>
+  `;
+  messagesEl.appendChild(div);
+  scrollBottom();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showTyping(cb) {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing-ind';
+  div.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+  messagesEl.appendChild(div);
+  scrollBottom();
+  setTimeout(() => {
+    div.remove();
+    cb();
+  }, 600 + Math.random() * 400);
+}
+
+function waLink(text) {
+  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+function start() {
+  const langButtons = Object.keys(LANGS).map(code => ({
+    label: `${LANGS[code].flag} ${LANGS[code].name}`,
+    action: () => selectLang(code)
+  }));
+
+  // Language selection as grid
+  let grid = '<div class="lang-grid">';
+  Object.keys(LANGS).forEach(code => {
+    grid += `<button class="lang-btn" onclick="selectLang('${code}')">${LANGS[code].flag} ${LANGS[code].name}</button>`;
+  });
+  grid += '</div>';
+
+  addBot(T.en.welcome + grid);
+}
+
+window.selectLang = function(code) {
+  state.lang = code;
+  state.step = 'name';
+  inputEl.placeholder = t('typePlaceholder');
+  addUser(LANGS[code].name);
+  showTyping(() => {
+    addBot(t('askName'));
+  });
+};
+
+function handleSend() {
+  const text = (inputEl.value || '').trim();
+  if (!text) return;
+  inputEl.value = '';
+  processUser(text);
+}
+
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSend();
+});
+
+function processUser(text) {
+  addUser(text);
+  const lower = text.toLowerCase();
+
+  showTyping(() => {
+    if (state.step === 'name') {
+      state.name = text;
+      state.step = 'shop';
+      const msg = t('askShop').replace('{name}', state.name ? `, ${state.name}` : '');
+      addBot(msg);
+      return;
+    }
+    if (state.step === 'shop') {
+      state.shop = text;
+      state.step = 'city';
+      addBot(t('askCity'));
+      return;
+    }
+    if (state.step === 'city') {
+      state.city = text;
+      state.step = 'need';
+      showMainMenu();
+      return;
+    }
+
+    // Intent detection after onboarding
+    if (matchAny(lower, ['catalog', 'catalogue', 'product', 'collection', 'design', 'कैटलॉग', 'প্রোডাক্ট', 'ক্যাটালগ', 'products'])) {
+      showCatalog();
+    } else if (matchAny(lower, ['moq', 'minimum', 'min order', 'न्यूनतम', 'মিনিমাম', '5000'])) {
+      showMOQ();
+    } else if (matchAny(lower, ['ship', 'delivery', 'courier', 'transport', 'डिलीवरी', 'শিপিং', 'shipping'])) {
+      showShipping();
+    } else if (matchAny(lower, ['pay', 'payment', 'qr', 'upi', 'पेमेंट', 'পেমেন্ট', 'qr code'])) {
+      showPayment();
+    } else if (matchAny(lower, ['kid', 'kids', 'children', 'baccha', 'किड्स', 'কিডস'])) {
+      showCategory('kids');
+    } else if (matchAny(lower, ['men', 'mens', 'shirt', 'tshirt', 'मेंस', 'মেন্স'])) {
+      showCategory('mens');
+    } else if (matchAny(lower, ['ladies', 'women', 'kurti', 'dress', 'लेडीज', 'লেডিজ'])) {
+      showCategory('ladies');
+    } else if (matchAny(lower, ['winter', 'jacket', 'hoodie', 'sweater', 'विंटर', 'উইন্টার'])) {
+      showCategory('winter');
+    } else if (matchAny(lower, ['order', 'book', 'buy', 'purchase', 'ऑर्डर', 'অর্ডার'])) {
+      showOrder();
+    } else if (matchAny(lower, ['team', 'human', 'agent', 'whatsapp', 'call', 'टीम', 'টিম'])) {
+      showTeam();
+    } else if (matchAny(lower, ['menu', 'main', 'start', 'home', 'मेनू'])) {
+      showMainMenu();
+    } else {
+      addBot(t('fallback'), mainQuickReplies());
+    }
+  });
+}
+
+function matchAny(text, words) {
+  return words.some(w => text.includes(w));
+}
+
+function mainQuickReplies() {
+  const opts = t('needOptions');
+  return [
+    { label: opts[0], action: showCatalog },
+    { label: opts[5], action: showMOQ },
+    { label: opts[6], action: showShipping },
+    { label: opts[7], action: showPayment },
+    { label: opts[8], action: showOrder },
+    { label: opts[9], action: showTeam }
+  ];
+}
+
+function showMainMenu() {
+  const cats = `
+    <div class="cat-grid">
+      <div class="cat-card" onclick="showCategory('kids')">
+        <div class="cat-icon">👶</div>
+        <div class="cat-title">${t('kids')}</div>
+        <div class="cat-sub">${t('kidsSub')}</div>
+      </div>
+      <div class="cat-card" onclick="showCategory('mens')">
+        <div class="cat-icon">👔</div>
+        <div class="cat-title">${t('mens')}</div>
+        <div class="cat-sub">${t('mensSub')}</div>
+      </div>
+      <div class="cat-card" onclick="showCategory('ladies')">
+        <div class="cat-icon">👗</div>
+        <div class="cat-title">${t('ladies')}</div>
+        <div class="cat-sub">${t('ladiesSub')}</div>
+      </div>
+      <div class="cat-card" onclick="showCategory('winter')">
+        <div class="cat-icon">🧥</div>
+        <div class="cat-title">${t('winter')}</div>
+        <div class="cat-sub">${t('winterSub')}</div>
+      </div>
+    </div>
+  `;
+  addBot(t('askNeed') + cats, mainQuickReplies());
+}
+
+window.showCategory = function(cat) {
+  const map = {
+    kids: t('kids'),
+    mens: t('mens'),
+    ladies: t('ladies'),
+    winter: t('winter')
+  };
+  const name = map[cat] || cat;
+  addUser(name);
+  showTyping(() => {
+    const extra = `
+      <div class="info-box">
+        <b>${name}</b><br>
+        Latest designs & wholesale rates available on our website and WhatsApp Channel.<br>
+        MOQ starts from ₹5,000.
+      </div>
+      <div style="margin-top:10px">
+        <a class="link-btn primary" href="${PRODUCTS}" target="_blank">${t('viewWebsite')}</a>
+        <a class="link-btn gold" href="${CHANNEL}" target="_blank">${t('followChannel')}</a>
+        <a class="link-btn wa" href="${waLink(`Hello BSP Fashion, I am interested in ${name}. My name is ${state.name || ''}, Shop: ${state.shop || ''}, City: ${state.city || ''}`)}" target="_blank">${t('orderWA')}</a>
+      </div>
+    `;
+    addBot(`📦 ${name}`, [
+      { label: t('viewWebsite'), action: () => window.open(PRODUCTS, '_blank') },
+      { label: t('orderWA'), action: () => window.open(waLink(`Hello BSP Fashion, I am interested in ${name}. Name: ${state.name}, Shop: ${state.shop}, City: ${state.city}`), '_blank') },
+      { label: t('backMain'), action: showMainMenu }
+    ], extra);
+  });
+};
+
+function showCatalog() {
+  const extra = `
+    <div class="info-box">
+      ${t('catalogMsg')}
+    </div>
+    <div style="margin-top:10px">
+      <a class="link-btn primary" href="${PRODUCTS}" target="_blank">${t('viewWebsite')}</a>
+      <a class="link-btn gold" href="${CHANNEL}" target="_blank">${t('followChannel')}</a>
+    </div>
+  `;
+  addBot(`<b>${t('catalogTitle')}</b>`, [
+    { label: t('viewWebsite'), action: () => window.open(PRODUCTS, '_blank') },
+    { label: t('followChannel'), action: () => window.open(CHANNEL, '_blank') },
+    { label: t('backMain'), action: showMainMenu }
+  ], extra);
+}
+
+function showMOQ() {
+  addBot(`<b>${t('moqTitle')}</b>\n\n${t('moqMsg')}`, [
+    { label: t('viewWebsite'), action: () => window.open(PRODUCTS, '_blank') },
+    { label: t('orderWA'), action: () => window.open(waLink(`Hello BSP Fashion, I want to place a wholesale order (MOQ info). Name: ${state.name}, Shop: ${state.shop}, City: ${state.city}`), '_blank') },
+    { label: t('backMain'), action: showMainMenu }
+  ]);
+}
+
+function showShipping() {
+  addBot(`<b>${t('shippingTitle')}</b>\n\n${t('shippingMsg')}`, [
+    { label: t('teamWA'), action: () => window.open(waLink(`Hello BSP Fashion, I need shipping information. Name: ${state.name}, City: ${state.city}`), '_blank') },
+    { label: t('backMain'), action: showMainMenu }
+  ]);
+}
+
+function showPayment() {
+  const extra = `
+    <div class="info-box">
+      ${t('paymentMsg')}
+    </div>
+    <div style="margin-top:10px">
+      <a class="link-btn wa" href="${waLink(`Hello BSP Fashion, Please send Payment QR code for order. Name: ${state.name || ''}, Shop: ${state.shop || ''}, City: ${state.city || ''}`)}" target="_blank">${t('payWA')}</a>
+    </div>
+  `;
+  addBot(`<b>${t('paymentTitle')}</b>`, [
+    { label: t('payWA'), action: () => window.open(waLink(`Hello BSP Fashion, Please send Payment QR code for order. Name: ${state.name}, Shop: ${state.shop}, City: ${state.city}`), '_blank') },
+    { label: t('backMain'), action: showMainMenu }
+  ], extra);
+}
+
+function showOrder() {
+  const text = `Hello BSP Fashion, I want to place a wholesale order.\nName: ${state.name}\nShop: ${state.shop}\nCity: ${state.city}`;
+  const extra = `
+    <div class="info-box">
+      Click below to continue order on WhatsApp with your details pre-filled.
+    </div>
+    <div style="margin-top:10px">
+      <a class="link-btn wa" href="${waLink(text)}" target="_blank">${t('orderWA')}</a>
+      <a class="link-btn primary" href="${PRODUCTS}" target="_blank">${t('viewWebsite')}</a>
+    </div>
+  `;
+  addBot(`🛒 ${t('orderWA')}`, [
+    { label: t('orderWA'), action: () => window.open(waLink(text), '_blank') },
+    { label: t('backMain'), action: showMainMenu }
+  ], extra);
+}
+
+function showTeam() {
+  const text = `Hello BSP Fashion, I need assistance from your team.\nName: ${state.name}\nShop: ${state.shop}\nCity: ${state.city}`;
+  addBot(t('thanks'), [
+    { label: t('teamWA'), action: () => window.open(waLink(text), '_blank') },
+    { label: t('backMain'), action: showMainMenu }
+  ]);
+}
+
+// Boot
+start();
+</script>
+</body>
+</html>
